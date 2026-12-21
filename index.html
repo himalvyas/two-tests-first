@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    <title>Two Tests First · Test prioritisation for coding agents</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f8;
+        color: #172b40;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1120px;
+        margin: auto;
+        padding: 28px 28px 48px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      header b {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      header b:before {
+        content: "";
+        display: inline-block;
+        border-left: 8px solid #087e75;
+        border-right: 8px solid #4864c6;
+        height: 15px;
+        width: 4px;
+        margin-right: 9px;
+        transform: skewX(-14deg);
+      }
+      small,
+      .eyebrow,
+      th {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+      .eyebrow,
+      small {
+        color: #536981;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        max-width: 730px;
+        letter-spacing: -1.6px;
+        font-size: clamp(29px, 3.55vw, 43px);
+        line-height: 1.1;
+        margin: 10px 0 12px;
+      }
+      p {
+        color: #516477;
+        max-width: 78ch;
+      }
+      section {
+        border: 1px solid #d9e0e9;
+        background: #fff;
+        border-radius: 13px;
+        padding: 24px;
+        margin-top: 18px;
+      }
+      h2 {
+        letter-spacing: -0.55px;
+        font-size: 21px;
+        margin-bottom: 6px;
+      }
+      .heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .tabs {
+        display: flex;
+        gap: 3px;
+        padding: 4px;
+        background: #edf1f5;
+        border-radius: 9px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        cursor: pointer;
+        border-radius: 6px;
+        border: 1px solid #c6d2df;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #d4983a;
+      }
+      .tabs button {
+        background: none;
+        border: 0;
+        color: #5a6d80;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: #fff;
+        box-shadow: 0 1px 3px #132d4530;
+        color: #18334c;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1.52fr 1fr;
+        gap: 30px;
+        align-items: center;
+        margin: 22px 0;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 100px 1fr 72px;
+        align-items: center;
+        gap: 12px;
+        margin: 14px 0;
+        font-size: 14px;
+      }
+      .bar b {
+        text-align: right;
+        font-size: 16px;
+      }
+      .rail {
+        height: 16px;
+        background: #eef2f6;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .rail div {
+        height: 100%;
+        background: #8094ae;
+      }
+      .bar:nth-child(2) .rail div {
+        background: #4c60bc;
+      }
+      .bar:last-child .rail div {
+        background: #087e75;
+      }
+      .note {
+        padding: 15px 18px;
+        background: #edf7f5;
+        border-left: 3px solid #087e75;
+        color: #205957;
+        border-radius: 0 7px 7px 0;
+      }
+      .note strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .panel {
+        border-top: 1px solid #e2e6ec;
+        padding-top: 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 9px 8px;
+        border-bottom: 1px solid #e8ebf1;
+        white-space: nowrap;
+      }
+      th {
+        color: #60748b;
+        font-size: 10px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      details {
+        margin-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #385496;
+      }
+      .calc {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        align-items: center;
+        gap: 34px;
+        margin: 20px 0;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        margin: 12px 0;
+      }
+      label span {
+        float: right;
+        font-weight: 700;
+        color: #075a59;
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin: 12px 0 18px;
+        accent-color: #087e75;
+        cursor: pointer;
+      }
+      .dark {
+        background: #112a40;
+        color: #fff;
+        border-radius: 10px;
+        padding: 22px;
+      }
+      .dark small {
+        color: #a6ddda;
+      }
+      .dark p {
+        color: #cfdae4;
+        font-size: 14px;
+      }
+      .big {
+        font-size: 36px;
+        font-weight: 600;
+        letter-spacing: -1px;
+        margin: 2px 0 7px;
+      }
+      .dark footer {
+        border-top: 1px solid #375167;
+        margin-top: 16px;
+        padding-top: 13px;
+        font-size: 14px;
+      }
+      .foot {
+        font-size: 13px;
+        color: #526476;
+        margin: 14px 0;
+      }
+      @media (max-width: 730px) {
+        main {
+          padding: 18px 14px;
+        }
+        .compare,
+        .calc {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .bar {
+          grid-template-columns: 78px 1fr 58px;
+          gap: 5px;
+          font-size: 12px;
+        }
+        .bar b {
+          font-size: 13px;
+        }
+        section {
+          padding: 16px;
+        }
+        .tabs button {
+          padding: 7px 9px;
+        }
+        .big {
+          font-size: 30px;
+        }
+        header small {
+          font-size: 9px;
+          text-align: right;
+        }
+        header b {
+          font-size: 16px;
+        }
+        header b:before {
+          height: 12px;
+        }
+        h1 {
+          letter-spacing: -1px;
+        }
+        select {
+          max-width: 100%;
+        }
+        .dark {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>Two Tests First</b>
+        <small>CI prioritisation study</small>
+      </header>
+      <h1>Which two tests should run first?</h1>
+      <p>
+        A coding agent has eight candidate tests and two early slots. A hit means at least one
+        choice passed on the original code and reliably failed after the edit. The full CI checks
+        stay mandatory.
+      </p>
+      <section>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">01 &nbsp; / &nbsp; Evidence</div>
+            <h2>Changes caught early</h2>
+          </div>
+          <div class="tabs">
+            <button id="primary" aria-pressed="true">Primary</button>
+            <button id="follow" aria-pressed="false">Follow-up</button>
+          </div>
+        </div>
+        <p id="scope"></p>
+        <div class="compare">
+          <div id="bars"></div>
+          <div class="note" id="finding" aria-live="polite"></div>
+        </div>
+        <p class="foot" id="benchmarks" aria-live="polite"></p>
+        <div class="panel">
+          <span>Does one project drive the result?</span>
+          <select id="exclude" aria-label="Exclude a project"></select>
+        </div>
+        <details>
+          <summary>Inspect the project scores</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Edits</th>
+                  <th>Base 8B</th>
+                  <th>Tuned 8B</th>
+                  <th>CPU</th>
+                  <th>Tuned − CPU</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">02 &nbsp; / &nbsp; Deployment</div>
+            <h2>How much delay is worth paying?</h2>
+          </div>
+          <button id="reset">Reset scenario</button>
+        </div>
+        <p>
+          Start with the CPU selector. Even a perfect replacement can only recover failures that one
+          of the eight tests can reveal. This calculation always uses all six primary projects.
+        </p>
+        <div class="calc">
+          <div>
+            <label for="p">
+              Changes with a wider failure
+              <span id="pv"></span>
+              <input id="p" type="range" min="0" max="50" step=".5" value="5" />
+            </label>
+            <label for="lead">
+              Useful time per extra warning
+              <span id="lv"></span>
+              <input id="lead" type="range" min="0" max="600" step="5" value="60" />
+            </label>
+            <label for="delay">
+              Extra wait on every change
+              <span id="dv"></span>
+              <input id="delay" type="range" min="0" max="1000" step=".25" value="296.75" />
+            </label>
+          </div>
+          <div class="dark" aria-live="polite">
+            <small>Best possible break-even delay</small>
+            <div class="big" id="ceiling"></div>
+            <p id="decide"></p>
+            <footer id="cost"></footer>
+          </div>
+        </div>
+        <details>
+          <summary>See the arithmetic and limits</summary>
+          <p class="foot" id="explain"></p>
+          <p class="foot">
+            The default extra wait is the measured warm overhead for one tuned model (seed 41)
+            relative to the CPU. The failure frequency and value of a warning are assumptions.
+            Waiting times are additive and charged to every change. This simplified scenario
+            excludes hardware costs, concurrent work and developer behaviour.
+          </p>
+        </details>
+      </section>
+      <p class="foot">
+        Offline analysis of 1,393 controlled edits in 14 Python projects. Each project has equal
+        weight. The tuned score averages three runs on the same edits. These are evaluation results
+        and hypothetical time trade-offs, with no live customer data.
+      </p>
+    </main>
+    <script type="application/json" id="data">[{"cohort":"primary","project":"isodate","changes":96,"base8":73,"tuned41":76,"tuned137":75,"tuned509":79,"cpu":74,"detectable":83,"wider_failures":85,"base14":75,"original_order":76,"boosted_tree":81},{"cohort":"primary","project":"markdown","changes":156,"base8":91,"tuned41":95,"tuned137":96,"tuned509":94,"cpu":103,"detectable":110,"wider_failures":116,"base14":91,"original_order":102,"boosted_tree":105},{"cohort":"primary","project":"networkx","changes":159,"base8":121,"tuned41":127,"tuned137":127,"tuned509":125,"cpu":131,"detectable":139,"wider_failures":140,"base14":123,"original_order":131,"boosted_tree":130},{"cohort":"primary","project":"packaging","changes":128,"base8":87,"tuned41":86,"tuned137":83,"tuned509":83,"cpu":90,"detectable":98,"wider_failures":102,"base14":80,"original_order":86,"boosted_tree":91},{"cohort":"primary","project":"semantic-version","changes":160,"base8":115,"tuned41":131,"tuned137":129,"tuned509":129,"cpu":130,"detectable":143,"wider_failures":145,"base14":124,"original_order":135,"boosted_tree":133},{"cohort":"primary","project":"wcwidth","changes":29,"base8":18,"tuned41":21,"tuned137":19,"tuned509":19,"cpu":22,"detectable":24,"wider_failures":24,"base14":18,"original_order":21,"boosted_tree":22},{"cohort":"follow-up","project":"charset-normalizer","changes":36,"base8":13,"tuned41":14,"tuned137":14,"tuned509":13,"cpu":14,"detectable":16},{"cohort":"follow-up","project":"colorama","changes":40,"base8":21,"tuned41":22,"tuned137":20,"tuned509":25,"cpu":27,"detectable":28},{"cohort":"follow-up","project":"mistune","changes":100,"base8":71,"tuned41":71,"tuned137":73,"tuned509":73,"cpu":74,"detectable":82},{"cohort":"follow-up","project":"parse","changes":100,"base8":77,"tuned41":86,"tuned137":83,"tuned509":84,"cpu":87,"detectable":94},{"cohort":"follow-up","project":"pygments","changes":91,"base8":51,"tuned41":55,"tuned137":54,"tuned509":51,"cpu":50,"detectable":63},{"cohort":"follow-up","project":"schema","changes":99,"base8":87,"tuned41":86,"tuned137":87,"tuned509":86,"cpu":84,"detectable":92},{"cohort":"follow-up","project":"tomlkit","changes":99,"base8":61,"tuned41":62,"tuned137":62,"tuned509":63,"cpu":66,"detectable":75},{"cohort":"follow-up","project":"voluptuous","changes":100,"base8":73,"tuned41":71,"tuned137":73,"tuned509":73,"cpu":77,"detectable":85}]</script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const all = JSON.parse($("data").textContent),
+        primary = all.filter((r) => r.cohort === "primary");
+      const avg = (a, fn) => a.reduce((v, r) => v + fn(r), 0) / a.length;
+      const scores = (r) =>
+        [r.base8, (r.tuned41 + r.tuned137 + r.tuned509) / 3, r.cpu].map((n) => n / r.changes);
+      const pc = (x) => (100 * x).toFixed(2) + "%",
+        points = (x) => (x >= 0 ? "+" : "−") + (Math.abs(x) * 100).toFixed(2);
+      let cohort = "primary";
+      function pick(c) {
+        cohort = c;
+        $("primary").setAttribute("aria-pressed", c === "primary");
+        $("follow").setAttribute("aria-pressed", c === "follow-up");
+        $("exclude").replaceChildren(new Option("Include all projects", ""));
+        for (const r of all.filter((r) => r.cohort === c))
+          $("exclude").add(new Option("Omit " + r.project, r.project));
+        render();
+      }
+      function render() {
+        const data = all.filter((r) => r.cohort === cohort && r.project !== $("exclude").value);
+        const metrics = [0, 1, 2].map((i) => avg(data, (r) => scores(r)[i]));
+        const [a, b, c] = metrics;
+        $("scope").textContent =
+          data.reduce((n, r) => n + r.changes, 0) +
+          " controlled edits across " +
+          data.length +
+          " projects. Each project counts equally.";
+        $("bars").replaceChildren();
+        ["Base 8B", "Tuned 8B", "CPU ranker"].forEach((label, i) => {
+          const el = document.createElement("div");
+          el.className = "bar";
+          el.innerHTML =
+            "<span>" +
+            label +
+            '</span><div class="rail"><div style="width:' +
+            pc(metrics[i]) +
+            '"></div></div><b>' +
+            pc(metrics[i]) +
+            "</b>";
+          $("bars").append(el);
+        });
+        $("finding").innerHTML =
+          "<strong>Tuning effect &nbsp; " +
+          points(b - a) +
+          " points</strong>Tuned 8B vs CPU &nbsp; " +
+          points(b - c) +
+          " points.<br>The tuned model leads the CPU on " +
+          data.filter((r) => scores(r)[1] > scores(r)[2]).length +
+          " of " +
+          data.length +
+          " projects.";
+        const rate = (key) => pc(avg(data, (r) => r[key] / r.changes));
+        $("benchmarks").textContent =
+          "The CPU ranker also sees coverage and timing from clean test runs. " +
+          (cohort === "primary"
+            ? "On these projects, untuned 14B scored " +
+              rate("base14") +
+              ", the original shortlist order " +
+              rate("original_order") +
+              " and boosted trees " +
+              rate("boosted_tree") +
+              "."
+            : "The follow-up did not include the 14B comparison.");
+        $("rows").replaceChildren();
+        for (const r of data) {
+          const v = scores(r),
+            tr = document.createElement("tr");
+          for (const item of [r.project, r.changes, ...v.map(pc), points(v[1] - v[2]) + " pp"])
+            tr.insertCell().textContent = item;
+          $("rows").append(tr);
+        }
+      }
+      function recalc() {
+        const p = Number($("p").value) / 100,
+          lead = Number($("lead").value),
+          d = Number($("delay").value);
+        $("pv").textContent = (p * 100).toFixed(1) + "%";
+        $("lv").textContent = lead + " s";
+        $("dv").textContent = d.toFixed(2) + " ms";
+        const gain = (k) => avg(primary, (r) => (r[k] - r.cpu) / r.wider_failures);
+        const limit = 1000 * p * lead * gain("detectable"),
+          net = (1000 * p * lead * gain("tuned41") - d) / 60;
+        $("ceiling").textContent = limit.toFixed(2) + " ms";
+        $("decide").textContent =
+          d > limit
+            ? "Even perfect selection would cost more time than it saves."
+            : d === limit
+              ? "Perfect selection would just break even."
+              : "There is room for a better selector to save time. Its detection rate still matters.";
+        $("cost").textContent =
+          "Tuned 8B (seed 41)  ·  " +
+          Math.abs(net).toFixed(2) +
+          " minutes " +
+          (net > 0 ? "saved" : net < 0 ? "lost" : "net") +
+          " per 1,000 changes.";
+        $("explain").textContent =
+          "Maximum improvement on wider failures = mean of (detectable − CPU hits) / wider failures across projects = " +
+          pc(gain("detectable")) +
+          ". Multiply by " +
+          (100 * p).toFixed(1) +
+          "% × " +
+          lead +
+          " seconds × 1,000 to get milliseconds per change. The measured seed’s conditional difference is " +
+          points(gain("tuned41")) +
+          " points. Subtract the chosen delay from its time benefit and divide by 60 to convert to minutes per 1,000 changes.";
+      }
+      $("primary").onclick = () => pick("primary");
+      $("follow").onclick = () => pick("follow-up");
+      $("exclude").onchange = render;
+      for (const id of ["p", "lead", "delay"]) $(id).oninput = recalc;
+      $("reset").onclick = () => {
+        for (const id of ["p", "lead", "delay"]) $(id).value = $(id).defaultValue;
+        recalc();
+      };
+      pick("primary");
+      recalc();
+    </script>
+  </body>
+</html>

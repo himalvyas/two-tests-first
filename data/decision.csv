@@ -1,0 +1,7 @@
+project,wider_failures,base14,original_order,boosted_tree
+isodate,85,75,76,81
+markdown,116,91,102,105
+networkx,140,123,131,130
+packaging,102,80,86,91
+semantic-version,145,124,135,133
+wcwidth,24,18,21,22

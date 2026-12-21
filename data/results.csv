@@ -1,0 +1,15 @@
+cohort,project,changes,base8,tuned41,tuned137,tuned509,cpu,detectable
+primary,isodate,96,73,76,75,79,74,83
+primary,markdown,156,91,95,96,94,103,110
+primary,networkx,159,121,127,127,125,131,139
+primary,packaging,128,87,86,83,83,90,98
+primary,semantic-version,160,115,131,129,129,130,143
+primary,wcwidth,29,18,21,19,19,22,24
+follow-up,charset-normalizer,36,13,14,14,13,14,16
+follow-up,colorama,40,21,22,20,25,27,28
+follow-up,mistune,100,71,71,73,73,74,82
+follow-up,parse,100,77,86,83,84,87,94
+follow-up,pygments,91,51,55,54,51,50,63
+follow-up,schema,99,87,86,87,86,84,92
+follow-up,tomlkit,99,61,62,62,63,66,75
+follow-up,voluptuous,100,73,71,73,73,77,85
