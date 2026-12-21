@@ -1,0 +1,21 @@
+# Keep raw evidence, local credentials and derived workspaces outside the release.
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+*.db
+*.sqlite*
+*.zip
+*.pem
+.env*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+private/
+raw/
+exports/
+*.jsonl
+!data/demo.jsonl
+*.safetensors
+*.gguf
