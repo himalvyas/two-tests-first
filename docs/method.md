@@ -1,74 +1,140 @@
-# From two test choices to a deployment decision
+# Method and evidence
 
-[Overview](../README.md) · [Run the analysis](../evaluate.py) · [Project counts](../data/results.csv) · [Primary comparisons](../data/decision.csv)
+[Overview](../README.md) · [Analysis code](../evaluate.py) · [Project counts](../data/results.csv) · [Primary comparisons](../data/decision.csv)
 
 ## What can be checked here?
 
-The two CSV files hold project totals from a controlled test-selection study. Each number in a selector column counts edits where at least one of its first two tests exposed the change. The Python code reconstructs the rates, paired differences, uncertainty estimates and time scenarios from these totals. Run `python evaluate.py --sync` to refresh the data embedded in the offline page.
+The two CSV files hold project totals from a controlled test-selection study. Each selector column counts edits where at least one of its first two tests exposed the change. From these totals, the code rebuilds the rates, paired differences, intervals and timing scenarios.
 
-The sample construction, training details, additional controls, service timings and separate proposal exercise below provide context from the study. Aggregates cannot reveal which individual edits changed outcome, validate the original test labels or reproduce model training.
+Some facts below come from the study itself and cannot be rebuilt from totals: how the edits were made, training details, the coverage-first result, measured latency and the code-proposal exercise. Totals also cannot show which edits changed outcome.
 
-## What did the agent see?
+## The task
 
-For each edit, a selector had to commit to two distinct tests from eight before seeing either result. The original shortlist favoured tests that consistently reached the changed line on clean code, then tests close to the change by function, file and text. **Original order** means taking the first two in this retrieval order. The model saw a shuffled list.
+Each selector had to commit to two of eight tests before seeing any result.
 
-The models saw the change, location, test names, parameters and code excerpts. One forward pass scored eight possible next tokens, A to H. The two highest scores selected the tests. The CPU logistic ranker had additional features from clean runs, including line coverage, proximity and call time. Every approach benefited from coverage during retrieval. None received edited-run results as input.
+**The shortlist.** Retrieval favoured tests that consistently reached the changed line on clean code, then tests close to the change by function, file and text. **Original order** means taking the first two in this order. It adds no scoring step, because every approach needs the shortlist anyway.
 
-A test qualified as a detector when it passed on clean code and failed on the edited code twice with a consistent failure type and successful setup and teardown. The runs reversed test order and varied the seed. The experiment used defined slices of existing Python test suites. The recommendation to keep full CI concerns how a team would use earlier signals.
+**What each selector saw.** No selector saw results from the edited code.
 
-## Which comparisons answer which questions?
+| Selector | Input |
+|---|---|
+| Original order | Coverage and closeness, through the retrieval order |
+| CPU ranker (logistic regression) | Features from clean runs, including line coverage, proximity and call time |
+| Boosted trees | Telemetry from clean runs |
+| Language models | The change, its location, test names, parameters and code excerpts, with the eight tests shuffled |
 
-| Question | Paired difference in Hit@2 | Exact 95% bootstrap interval |
-|---|---:|---:|
-| Does tuning help the same 8B? | +3.72 pp | +0.85 to +6.42 |
-| Does tuned 8B beat untuned 14B here? | +3.14 pp | +2.23 to +4.27 |
-| Does tuned 8B improve on retrieval order? | −2.70 pp | −4.05 to −1.15 |
-| Does tuned 8B beat the preselected CPU ranker? | −3.04 pp | −5.69 to −0.12 |
+The models made one forward pass and scored eight possible next tokens, A to H. The two highest scores chose the tests. They received neither coverage features nor the retrieval order. A comparison between a model and the original order therefore mixes two things: the way of choosing and the information available.
 
-The main deployment comparison was against the CPU ranker selected on development data. The 8B training comparison kept the checkpoint family, prompts, input budget, quantisation and scoring procedure fixed. The 14B comparison also changes model size and base checkpoint. It cannot establish a general advantage for smaller models or equivalence between sizes.
+**What counts as a hit.** A test is a detector when it passes on clean code and fails twice on the edited code with a consistent failure type and clean setup and teardown. The two runs reversed the test order and varied the seed. An edit is **catchable** when at least one of its eight tests is a detector.
 
-**How the model was selected.** Nine training projects supplied 1,022 edits. Of these, 819 had both detecting and non-detecting candidates. The learning objective rewarded scoring each detector above each non-detector, with equal weight per edit. Three separate development projects supplied 362 edits for selecting among eight training recipes and ten low-cost alternatives before held-out scoring.
+## How much depends on the choice?
 
-The chosen recipe trained rank-16 LoRA adapters on the query, key, value and output projections of [Ministral 3 8B](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2). It used a fixed instruction, a 1,024-token budget, shuffled candidates, a frozen NF4 backbone and BF16 computation. The [14B reference](https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16/tree/e4cc03482199411cf0051723b3303e2c6a93c8b6) used the same local scoring setup.
+Less than the headline rates suggest. Of 728 primary edits:
 
-**Other ways to spend compute.** Boosted trees with telemetry reached 77.25% on the six projects. The original CPU comparator stays fixed to avoid picking a winner after evaluation. Additional exploratory policies reached 72.30% by averaging two untuned 8B passes in opposite display orders, and 75.19% by prioritising coverage before the untuned 8B ranking. These latter two outcomes are reported context outside the CSVs.
+- 131 had no detector among the eight, so every pair misses.
+- 183 had at least seven detectors, so every pair hits.
+- 414 remained, where the choice matters.
 
-## How much evidence is there?
+This is why the overview counts missed catchable edits. A gap of a few points in Hit@2 is a large share of what a selector can influence.
 
-All changes were controlled edits on covered lines, such as changing a boundary condition. The primary analysis retained 728 of 746 planned edits with fully resolved shortlists. It kept all 131 edits with no detector among the eight and all 183 with at least seven detectors, where every pair succeeds. Only 414 edits could change the relative scores.
+**There is no random baseline.** The chance that a random pair hits depends on how many of the eight tests are detectors. One detector gives 25.0%, two give 46.4% and three give 64.3%. The published totals do not include detector counts per edit, so the average for a random pair could lie anywhere from 39.4% to 80.0%, counting each edit equally. Publishing those counts would settle it.
 
-For each project, divide hits by edits and take the mean across projects. The tuned hit count is the mean across seeds 41, 137 and 509 on the same edits. For example, in `packaging`, the tuned counts were 86, 83 and 83 out of 128. That gives 65.625%, below the untuned 87/128. Each request uses a single model.
+## The comparisons
 
-| Held-out sample | Untuned 8B | Tuned 8B | CPU | Tuned leads CPU | Tuned minus CPU, 95% interval |
-|---|---:|---:|---:|---:|---:|
-| 728 edits, six projects | 68.73% | 72.45% | 75.49% | 1 of 6 | −5.69 to −0.12 pp |
-| 665 edits, eight further projects | 64.39% | 66.45% | 68.86% | 2 of 8 | −5.63 to +0.44 pp |
+Positive values favour the tuned 8B. For each project, the difference in hits is divided by the number of edits. The table averages those project differences.
 
-The follow-up kept the selectors fixed and omitted 14B. It used the same construction process and a separate convenience sample. Both samples may share code patterns with training data or model pretraining. Neither captures the distribution of real developer mistakes.
+<!-- generated:contrasts -->
+| Tuned 8B minus | Points | 95% t-interval | 95% bootstrap | Projects won | Sign-flip p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Boosted trees, 6 projects | −4.80 | −7.26 to −2.35 | −6.48 to −3.13 | 0 of 6 | 0.0312 |
+| Original order, 6 projects | −2.70 | −4.81 to −0.60 | −4.05 to −1.15 | 1 of 6 | 0.0625 |
+| CPU ranker, 6 projects | −3.04 | −7.08 to +1.00 | −5.69 to −0.12 | 1 of 6 | 0.0938 |
+| Untuned 14B, 6 projects | +3.14 | +1.63 to +4.64 | +2.23 to +4.27 | 6 of 6 | 0.0312 |
+| Untuned 8B, 6 projects | +3.72 | −0.27 to +7.70 | +0.85 to +6.42 | 5 of 6 | 0.0625 |
+| CPU ranker, 8 projects | −2.41 | −6.34 to +1.52 | −5.63 to +0.44 | 2 of 8 | 0.1797 |
+| Untuned 8B, 8 projects | +2.05 | −0.08 to +4.19 | +0.55 to +3.84 | 6 of 8 | 0.0391 |
+| CPU ranker, 14 projects | −2.68 | −5.11 to −0.25 | not computed | 3 of 14 | 0.0305 |
+| Untuned 8B, 14 projects | +2.77 | +0.96 to +4.57 | not computed | 11 of 14 | 0.0042 |
+<!-- /generated -->
 
-The replay pairs scores within projects, then enumerates project resamples with replacement. Weighting each unordered sample by its number of permutations gives the exact percentile limits over all 46,656 ordered resamples for six projects. This eliminates resampling noise. The uncertainty from having only six projects remains.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="comparisons-dark.svg">
+  <img src="comparisons-light.svg" width="860" alt="Tuned 8B minus each alternative with 95% t-intervals. It leads both untuned models and trails the original order and the CPU ranker.">
+</picture>
 
-Omitting any one primary project puts the tuned minus CPU gap between −4.20 and −2.04 points. Under a symmetric null, six of 64 project sign assignments produce an absolute mean at least as large as observed, a two-sided reference of 0.09375. Treat the intervals as exploratory.
+**What each comparison isolates.** Only the untuned 8B comparison holds the checkpoint family, prompt, input budget, quantisation and scoring fixed. The 14B comparison changes model size and base checkpoint, and the 14B model was not tuned. It says nothing general about small and large models.
 
-## How much delay could a better selector afford?
+**CPU ranker or original order?** The CPU ranker finished 0.33 points ahead, with an interval of −2.46 to +3.13. That is no evidence that it improves on the order already available. Boosted trees finished 2.10 points ahead (−0.61 to +4.82). They were one of several extra comparisons, so treat that as a lead to test, not a result.
 
-Here the denominator changes. Of 728 primary edits, 612 had a known failure somewhere in the wider test slice. Of those, 597 had a detector in the eight. The remaining 15 require better retrieval before ranking can help.
+### Reading the uncertainty
 
-For each project, divide the extra hits over CPU by the number of wider failures. Average those ratios to get the conditional gain. A perfect ranker scores every detectable edit, giving **+7.91 percentage points** over CPU on this basis. Seed 41, the single adapter measured for latency, gives **−2.47 points**.
+Projects are the unit of evidence, not edits, and six is few. Three views are reported:
+
+- **The t-interval** is the main one. It allows for how poorly six projects pin down their own spread.
+- **The bootstrap** lists every possible resample of projects, so it has no sampling noise. It is still too narrow with few projects. In a simulation with six normally distributed project effects, it covered the true value about 86% of the time, not 95%.
+- **The sign-flip p** asks how often random signs on the project differences would give an average at least as large. With six projects it cannot go below 0.031.
+
+An earlier version of this page led with the bootstrap interval, which put the primary tuning gain at +0.85 to +6.42. The t-interval for the same data includes zero. The combined 14-project estimate was added at the same time, after the results were known. It is reasonable because the selectors were fixed before the follow-up, but it is exploratory. No interval is adjusted for the number of comparisons.
+
+**One project does not drive the result.** Dropping any single primary project leaves the tuning gain between +2.63 and +4.93 points, and the gap to the original order between −3.38 and −2.32.
+
+## Training and selection
+
+Nine training projects supplied 1,022 edits, of which 819 had both detecting and non-detecting candidates. The objective rewarded scoring each detector above each non-detector, with equal weight per edit. Three separate development projects supplied 362 edits for choosing among eight training recipes and ten low-cost alternatives before held-out scoring.
+
+The chosen recipe trained rank-16 LoRA adapters on the query, key, value and output projections of [Ministral 3 8B](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2). It used a fixed instruction, a 1,024-token budget, shuffled candidates, a frozen NF4 backbone and BF16 computation. Seeds were 41, 137 and 509. The [14B reference](https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16/tree/e4cc03482199411cf0051723b3303e2c6a93c8b6) used the same local scoring setup.
+
+The primary analysis kept 728 of 746 planned edits, those with fully resolved shortlists. The follow-up used the same process and fixed selectors on eight more projects, chosen for convenience. Both samples may share code patterns with the training data or with model pretraining.
+
+**Two exploratory policies, not in the CSVs.** Averaging two untuned 8B passes in opposite display orders reached 72.30%, close to the tuned model without any training. Putting coverage first and letting the untuned 8B rank the rest reached 75.19%.
+
+## When is a better choice worth the wait?
+
+Of the 728 primary edits, 612 had a known failure somewhere in the wider test slice, and 597 of those had a detector in the eight. The other 15 need better retrieval, not better ranking.
+
+For each project, divide the extra hits by the number of wider failures, then average. That gives the gain per failing edit:
 
 ```text
-allowable delay (ms) = 1,000 × failure prevalence × conditional gain × useful seconds
-net minutes per 1,000 edits = (allowable delay in ms − added blocking time in ms) / 60
+longest wait worth paying (ms) = 1,000 × share of edits that fail × gain × useful seconds per warning
+net minutes per 1,000 edits    = (that wait − the actual added wait) / 60
 ```
 
-Use fractions for prevalence and gain. At 5% prevalence and 60 seconds per extra warning, the best possible delay budget is 237.395 ms. The measured warm increment for seed 41 over CPU was 296.75 ms across 48 requests in three orders per policy. That gives a modelled **6.18 minutes lost per 1,000 edits**.
+With 5% of edits failing and 60 useful seconds per warning:
 
-The original desktop clocks disagreed. An independent host timing of the entire request loop gave about 281.28 ms per call above CPU, changing the estimate to 5.92 minutes lost. Run `python evaluate.py --delay 281.28` to check. Neither figure measures developer time saved. Concurrent CI could hide work, and failure prevalence, useful lead time and operating costs need local measurement.
+<!-- generated:timing -->
+| Replace the original order with | Extra failures caught, points | Longest wait worth paying |
+| --- | ---: | ---: |
+| Perfect choice from the eight | +8.44 | 253 ms |
+| Boosted trees | +2.57 | 77 ms |
+| CPU ranker | +0.52 | 16 ms |
+| Tuned 8B, seed 41 | −1.94 | Never pays |
+| Untuned 14B | −7.06 | Never pays |
+| Untuned 8B | −7.58 | Never pays |
+<!-- /generated -->
 
-## Would this improve agentic coding?
+A selector that catches fewer failures than the one it replaces loses at any speed, failure rate or lead time. That covers the tuned model here.
 
-A separate exercise gave a fixed proposer a first and reserve expression at 132 sites. A confirmed early failure triggered the reserve. Among 86 proposals with two passing specialist checks, ten failed the wider checks. The tuned and untuned selectors produced passing changed expressions at the same 13 sites. Some successful fallbacks simply restored the original expression.
+For anything better, the verdict depends on your assumptions. A perfect choice that added 296.75 ms would break even against the original order at about 70 useful seconds per warning, or against the CPU ranker at about 75.
 
-To test transfer, sample new repository tasks before outcomes are known. First compare the original order, CPU and tuned policies on identical proposed patches. Then randomise the selector across complete agent runs with the same generator, task mix, retry budget and time limit. Let the agent revise its patch after each result and keep independent final checks hidden.
+**Measured latency.** The 296.75 ms is the extra warm time for seed 41 over the CPU ranker, across 48 requests in three orders per policy. The original desktop clocks disagreed. An independent host timing of the whole loop gave about 281.28 ms. The CPU ranker's own overhead was not published, so its case for replacing the original order cannot be completed here. These figures do not measure developer time. Checks running in parallel could hide the wait entirely.
 
-Measure the fraction of tasks resolved within budget, time to a correct patch, regressions, unchanged submissions and total compute. Report matched task outcomes and uncertainty by project. An earlier failure matters most when it changes the agent's next edit and improves the final result.
+## Does this help a coding agent?
+
+Not yet shown. A separate exercise gave a fixed proposer a first and a reserve expression at 132 sites. A confirmed early failure triggered the reserve. Among 86 proposals that passed both specialist checks, ten failed the wider checks. The tuned and untuned selectors produced passing changed expressions at the same 13 sites. Some successful fallbacks simply restored the original expression.
+
+## What to run next
+
+**1. Separate tuning from information.** Score four versions of the 8B on identical edits: tuned or untuned, with or without coverage. Compare each with the original order and a random pair. Tuning is worth pursuing if the tuned version with coverage beats the original order.
+
+**2. Use enough projects.** Detecting a true 2-point gap with 80% power takes about 16 projects if results vary as much as they did between boosted trees and the original order. It takes about 31 at the spread seen between the tuned and untuned 8B.
+
+**3. Publish one row per edit.** An anonymous edit ID, project, number of detectors, each selector's two picks and whether they hit would allow a random baseline, paired tests on edits and independent checks of every count here.
+
+**4. Then test the agent.** Sample new repository tasks before outcomes are known. Randomise the selector across complete agent runs with the same generator, retry budget and time limit, and keep the final checks hidden. Measure tasks resolved, time to a correct patch, regressions and compute. An early failure matters only when it changes the agent's next edit for the better.
+
+## Related work
+
+- **[Predictive Test Selection](https://arxiv.org/abs/1810.05286)** (Machalica and others, 2018) learned from historical test outcomes at Facebook. It halved the infrastructure cost of testing while still reporting over 95% of individual test failures. It chooses which tests to run at all; this study only chooses which to run first.
+- **[Faster Feedback with AI? A Test Prioritization Study](https://doi.org/10.1145/3660829.3660837)** (Mattis and others, 2024) also examined AI models for putting relevant tests first after a code change.
+
+This study adds a paired before-and-after tuning comparison, a no-model ordering as the bar to clear, and an estimate of how much waiting a better choice could justify.

@@ -1,547 +1,439 @@
 <!doctype html>
 <html lang="en-GB">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
-    />
-    <title>Two Tests First · Test prioritisation for coding agents</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: #f3f5f8;
-        color: #172b40;
-        font:
-          15px/1.5 system-ui,
-          sans-serif;
-        font-variant-numeric: tabular-nums;
-      }
-      main {
-        max-width: 1120px;
-        margin: auto;
-        padding: 28px 28px 48px;
-      }
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 24px;
-      }
-      header b {
-        font-size: 18px;
-        letter-spacing: -0.5px;
-      }
-      header b:before {
-        content: "";
-        display: inline-block;
-        border-left: 8px solid #087e75;
-        border-right: 8px solid #4864c6;
-        height: 15px;
-        width: 4px;
-        margin-right: 9px;
-        transform: skewX(-14deg);
-      }
-      small,
-      .eyebrow,
-      th {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1.2px;
-        text-transform: uppercase;
-      }
-      .eyebrow,
-      small {
-        color: #536981;
-      }
-      h1,
-      h2,
-      p {
-        margin: 0;
-      }
-      h1 {
-        max-width: 730px;
-        letter-spacing: -1.6px;
-        font-size: clamp(29px, 3.55vw, 43px);
-        line-height: 1.1;
-        margin: 10px 0 12px;
-      }
-      p {
-        color: #516477;
-        max-width: 78ch;
-      }
-      section {
-        border: 1px solid #d9e0e9;
-        background: #fff;
-        border-radius: 13px;
-        padding: 24px;
-        margin-top: 18px;
-      }
-      h2 {
-        letter-spacing: -0.55px;
-        font-size: 21px;
-        margin-bottom: 6px;
-      }
-      .heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .tabs {
-        display: flex;
-        gap: 3px;
-        padding: 4px;
-        background: #edf1f5;
-        border-radius: 9px;
-      }
-      button,
-      select {
-        font: inherit;
-        color: inherit;
-        background: #fff;
-        cursor: pointer;
-        border-radius: 6px;
-        border: 1px solid #c6d2df;
-        padding: 8px 12px;
-        font-size: 13px;
-        font-weight: 600;
-      }
-      button:focus-visible,
-      select:focus-visible,
-      input:focus-visible {
-        outline: 3px solid #d4983a;
-      }
-      .tabs button {
-        background: none;
-        border: 0;
-        color: #5a6d80;
-      }
-      .tabs button[aria-pressed="true"] {
-        background: #fff;
-        box-shadow: 0 1px 3px #132d4530;
-        color: #18334c;
-      }
-      .compare {
-        display: grid;
-        grid-template-columns: 1.52fr 1fr;
-        gap: 30px;
-        align-items: center;
-        margin: 22px 0;
-      }
-      .bar {
-        display: grid;
-        grid-template-columns: 100px 1fr 72px;
-        align-items: center;
-        gap: 12px;
-        margin: 14px 0;
-        font-size: 14px;
-      }
-      .bar b {
-        text-align: right;
-        font-size: 16px;
-      }
-      .rail {
-        height: 16px;
-        background: #eef2f6;
-        border-radius: 4px;
-        overflow: hidden;
-      }
-      .rail div {
-        height: 100%;
-        background: #8094ae;
-      }
-      .bar:nth-child(2) .rail div {
-        background: #4c60bc;
-      }
-      .bar:last-child .rail div {
-        background: #087e75;
-      }
-      .note {
-        padding: 15px 18px;
-        background: #edf7f5;
-        border-left: 3px solid #087e75;
-        color: #205957;
-        border-radius: 0 7px 7px 0;
-      }
-      .note strong {
-        display: block;
-        margin-bottom: 4px;
-      }
-      .panel {
-        border-top: 1px solid #e2e6ec;
-        padding-top: 14px;
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        font-size: 13px;
-      }
-      .scroll {
-        overflow: auto;
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        text-align: right;
-        margin-top: 10px;
-        font-size: 14px;
-      }
-      td,
-      th {
-        padding: 9px 8px;
-        border-bottom: 1px solid #e8ebf1;
-        white-space: nowrap;
-      }
-      th {
-        color: #60748b;
-        font-size: 10px;
-      }
-      td:first-child,
-      th:first-child {
-        text-align: left;
-      }
-      details {
-        margin-top: 16px;
-      }
-      summary {
-        cursor: pointer;
-        font-weight: 600;
-        color: #385496;
-      }
-      .calc {
-        display: grid;
-        grid-template-columns: 1fr 1.1fr;
-        align-items: center;
-        gap: 34px;
-        margin: 20px 0;
-      }
-      label {
-        display: block;
-        font-size: 14px;
-        margin: 12px 0;
-      }
-      label span {
-        float: right;
-        font-weight: 700;
-        color: #075a59;
-      }
-      input {
-        display: block;
-        width: 100%;
-        margin: 12px 0 18px;
-        accent-color: #087e75;
-        cursor: pointer;
-      }
-      .dark {
-        background: #112a40;
-        color: #fff;
-        border-radius: 10px;
-        padding: 22px;
-      }
-      .dark small {
-        color: #a6ddda;
-      }
-      .dark p {
-        color: #cfdae4;
-        font-size: 14px;
-      }
-      .big {
-        font-size: 36px;
-        font-weight: 600;
-        letter-spacing: -1px;
-        margin: 2px 0 7px;
-      }
-      .dark footer {
-        border-top: 1px solid #375167;
-        margin-top: 16px;
-        padding-top: 13px;
-        font-size: 14px;
-      }
-      .foot {
-        font-size: 13px;
-        color: #526476;
-        margin: 14px 0;
-      }
-      @media (max-width: 730px) {
-        main {
-          padding: 18px 14px;
-        }
-        .compare,
-        .calc {
-          grid-template-columns: 1fr;
-          gap: 12px;
-        }
-        .bar {
-          grid-template-columns: 78px 1fr 58px;
-          gap: 5px;
-          font-size: 12px;
-        }
-        .bar b {
-          font-size: 13px;
-        }
-        section {
-          padding: 16px;
-        }
-        .tabs button {
-          padding: 7px 9px;
-        }
-        .big {
-          font-size: 30px;
-        }
-        header small {
-          font-size: 9px;
-          text-align: right;
-        }
-        header b {
-          font-size: 16px;
-        }
-        header b:before {
-          height: 12px;
-        }
-        h1 {
-          letter-spacing: -1px;
-        }
-        select {
-          max-width: 100%;
-        }
-        .dark {
-          padding: 15px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <header>
-        <b>Two Tests First</b>
-        <small>CI prioritisation study</small>
-      </header>
-      <h1>Which two tests should run first?</h1>
-      <p>
-        A coding agent has eight candidate tests and two early slots. A hit means at least one
-        choice passed on the original code and reliably failed after the edit. The full CI checks
-        stay mandatory.
-      </p>
-      <section>
-        <div class="heading">
-          <div>
-            <div class="eyebrow">01 &nbsp; / &nbsp; Evidence</div>
-            <h2>Changes caught early</h2>
-          </div>
-          <div class="tabs">
-            <button id="primary" aria-pressed="true">Primary</button>
-            <button id="follow" aria-pressed="false">Follow-up</button>
-          </div>
-        </div>
-        <p id="scope"></p>
-        <div class="compare">
-          <div id="bars"></div>
-          <div class="note" id="finding" aria-live="polite"></div>
-        </div>
-        <p class="foot" id="benchmarks" aria-live="polite"></p>
-        <div class="panel">
-          <span>Does one project drive the result?</span>
-          <select id="exclude" aria-label="Exclude a project"></select>
-        </div>
-        <details>
-          <summary>Inspect the project scores</summary>
-          <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Project</th>
-                  <th>Edits</th>
-                  <th>Base 8B</th>
-                  <th>Tuned 8B</th>
-                  <th>CPU</th>
-                  <th>Tuned − CPU</th>
-                </tr>
-              </thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-      <section>
-        <div class="heading">
-          <div>
-            <div class="eyebrow">02 &nbsp; / &nbsp; Deployment</div>
-            <h2>How much delay is worth paying?</h2>
-          </div>
-          <button id="reset">Reset scenario</button>
-        </div>
-        <p>
-          Start with the CPU selector. Even a perfect replacement can only recover failures that one
-          of the eight tests can reveal. This calculation always uses all six primary projects.
-        </p>
-        <div class="calc">
-          <div>
-            <label for="p">
-              Changes with a wider failure
-              <span id="pv"></span>
-              <input id="p" type="range" min="0" max="50" step=".5" value="5" />
-            </label>
-            <label for="lead">
-              Useful time per extra warning
-              <span id="lv"></span>
-              <input id="lead" type="range" min="0" max="600" step="5" value="60" />
-            </label>
-            <label for="delay">
-              Extra wait on every change
-              <span id="dv"></span>
-              <input id="delay" type="range" min="0" max="1000" step=".25" value="296.75" />
-            </label>
-          </div>
-          <div class="dark" aria-live="polite">
-            <small>Best possible break-even delay</small>
-            <div class="big" id="ceiling"></div>
-            <p id="decide"></p>
-            <footer id="cost"></footer>
-          </div>
-        </div>
-        <details>
-          <summary>See the arithmetic and limits</summary>
-          <p class="foot" id="explain"></p>
-          <p class="foot">
-            The default extra wait is the measured warm overhead for one tuned model (seed 41)
-            relative to the CPU. The failure frequency and value of a warning are assumptions.
-            Waiting times are additive and charged to every change. This simplified scenario
-            excludes hardware costs, concurrent work and developer behaviour.
-          </p>
-        </details>
-      </section>
-      <p class="foot">
-        Offline analysis of 1,393 controlled edits in 14 Python projects. Each project has equal
-        weight. The tuned score averages three runs on the same edits. These are evaluation results
-        and hypothetical time trade-offs, with no live customer data.
-      </p>
-    </main>
-    <script type="application/json" id="data">[{"cohort":"primary","project":"isodate","changes":96,"base8":73,"tuned41":76,"tuned137":75,"tuned509":79,"cpu":74,"detectable":83,"wider_failures":85,"base14":75,"original_order":76,"boosted_tree":81},{"cohort":"primary","project":"markdown","changes":156,"base8":91,"tuned41":95,"tuned137":96,"tuned509":94,"cpu":103,"detectable":110,"wider_failures":116,"base14":91,"original_order":102,"boosted_tree":105},{"cohort":"primary","project":"networkx","changes":159,"base8":121,"tuned41":127,"tuned137":127,"tuned509":125,"cpu":131,"detectable":139,"wider_failures":140,"base14":123,"original_order":131,"boosted_tree":130},{"cohort":"primary","project":"packaging","changes":128,"base8":87,"tuned41":86,"tuned137":83,"tuned509":83,"cpu":90,"detectable":98,"wider_failures":102,"base14":80,"original_order":86,"boosted_tree":91},{"cohort":"primary","project":"semantic-version","changes":160,"base8":115,"tuned41":131,"tuned137":129,"tuned509":129,"cpu":130,"detectable":143,"wider_failures":145,"base14":124,"original_order":135,"boosted_tree":133},{"cohort":"primary","project":"wcwidth","changes":29,"base8":18,"tuned41":21,"tuned137":19,"tuned509":19,"cpu":22,"detectable":24,"wider_failures":24,"base14":18,"original_order":21,"boosted_tree":22},{"cohort":"follow-up","project":"charset-normalizer","changes":36,"base8":13,"tuned41":14,"tuned137":14,"tuned509":13,"cpu":14,"detectable":16},{"cohort":"follow-up","project":"colorama","changes":40,"base8":21,"tuned41":22,"tuned137":20,"tuned509":25,"cpu":27,"detectable":28},{"cohort":"follow-up","project":"mistune","changes":100,"base8":71,"tuned41":71,"tuned137":73,"tuned509":73,"cpu":74,"detectable":82},{"cohort":"follow-up","project":"parse","changes":100,"base8":77,"tuned41":86,"tuned137":83,"tuned509":84,"cpu":87,"detectable":94},{"cohort":"follow-up","project":"pygments","changes":91,"base8":51,"tuned41":55,"tuned137":54,"tuned509":51,"cpu":50,"detectable":63},{"cohort":"follow-up","project":"schema","changes":99,"base8":87,"tuned41":86,"tuned137":87,"tuned509":86,"cpu":84,"detectable":92},{"cohort":"follow-up","project":"tomlkit","changes":99,"base8":61,"tuned41":62,"tuned137":62,"tuned509":63,"cpu":66,"detectable":75},{"cohort":"follow-up","project":"voluptuous","changes":100,"base8":73,"tuned41":71,"tuned137":73,"tuned509":73,"cpu":77,"detectable":85}]</script>
-    <script>
-      const $ = (id) => document.getElementById(id);
-      const all = JSON.parse($("data").textContent),
-        primary = all.filter((r) => r.cohort === "primary");
-      const avg = (a, fn) => a.reduce((v, r) => v + fn(r), 0) / a.length;
-      const scores = (r) =>
-        [r.base8, (r.tuned41 + r.tuned137 + r.tuned509) / 3, r.cpu].map((n) => n / r.changes);
-      const pc = (x) => (100 * x).toFixed(2) + "%",
-        points = (x) => (x >= 0 ? "+" : "−") + (Math.abs(x) * 100).toFixed(2);
-      let cohort = "primary";
-      function pick(c) {
-        cohort = c;
-        $("primary").setAttribute("aria-pressed", c === "primary");
-        $("follow").setAttribute("aria-pressed", c === "follow-up");
-        $("exclude").replaceChildren(new Option("Include all projects", ""));
-        for (const r of all.filter((r) => r.cohort === c))
-          $("exclude").add(new Option("Omit " + r.project, r.project));
-        render();
-      }
-      function render() {
-        const data = all.filter((r) => r.cohort === cohort && r.project !== $("exclude").value);
-        const metrics = [0, 1, 2].map((i) => avg(data, (r) => scores(r)[i]));
-        const [a, b, c] = metrics;
-        $("scope").textContent =
-          data.reduce((n, r) => n + r.changes, 0) +
-          " controlled edits across " +
-          data.length +
-          " projects. Each project counts equally.";
-        $("bars").replaceChildren();
-        ["Base 8B", "Tuned 8B", "CPU ranker"].forEach((label, i) => {
-          const el = document.createElement("div");
-          el.className = "bar";
-          el.innerHTML =
-            "<span>" +
-            label +
-            '</span><div class="rail"><div style="width:' +
-            pc(metrics[i]) +
-            '"></div></div><b>' +
-            pc(metrics[i]) +
-            "</b>";
-          $("bars").append(el);
-        });
-        $("finding").innerHTML =
-          "<strong>Tuning effect &nbsp; " +
-          points(b - a) +
-          " points</strong>Tuned 8B vs CPU &nbsp; " +
-          points(b - c) +
-          " points.<br>The tuned model leads the CPU on " +
-          data.filter((r) => scores(r)[1] > scores(r)[2]).length +
-          " of " +
-          data.length +
-          " projects.";
-        const rate = (key) => pc(avg(data, (r) => r[key] / r.changes));
-        $("benchmarks").textContent =
-          "The CPU ranker also sees coverage and timing from clean test runs. " +
-          (cohort === "primary"
-            ? "On these projects, untuned 14B scored " +
-              rate("base14") +
-              ", the original shortlist order " +
-              rate("original_order") +
-              " and boosted trees " +
-              rate("boosted_tree") +
-              "."
-            : "The follow-up did not include the 14B comparison.");
-        $("rows").replaceChildren();
-        for (const r of data) {
-          const v = scores(r),
-            tr = document.createElement("tr");
-          for (const item of [r.project, r.changes, ...v.map(pc), points(v[1] - v[2]) + " pp"])
-            tr.insertCell().textContent = item;
-          $("rows").append(tr);
-        }
-      }
-      function recalc() {
-        const p = Number($("p").value) / 100,
-          lead = Number($("lead").value),
-          d = Number($("delay").value);
-        $("pv").textContent = (p * 100).toFixed(1) + "%";
-        $("lv").textContent = lead + " s";
-        $("dv").textContent = d.toFixed(2) + " ms";
-        const gain = (k) => avg(primary, (r) => (r[k] - r.cpu) / r.wider_failures);
-        const limit = 1000 * p * lead * gain("detectable"),
-          net = (1000 * p * lead * gain("tuned41") - d) / 60;
-        $("ceiling").textContent = limit.toFixed(2) + " ms";
-        $("decide").textContent =
-          d > limit
-            ? "Even perfect selection would cost more time than it saves."
-            : d === limit
-              ? "Perfect selection would just break even."
-              : "There is room for a better selector to save time. Its detection rate still matters.";
-        $("cost").textContent =
-          "Tuned 8B (seed 41)  ·  " +
-          Math.abs(net).toFixed(2) +
-          " minutes " +
-          (net > 0 ? "saved" : net < 0 ? "lost" : "net") +
-          " per 1,000 changes.";
-        $("explain").textContent =
-          "Maximum improvement on wider failures = mean of (detectable − CPU hits) / wider failures across projects = " +
-          pc(gain("detectable")) +
-          ". Multiply by " +
-          (100 * p).toFixed(1) +
-          "% × " +
-          lead +
-          " seconds × 1,000 to get milliseconds per change. The measured seed’s conditional difference is " +
-          points(gain("tuned41")) +
-          " points. Subtract the chosen delay from its time benefit and divide by 60 to convert to minutes per 1,000 changes.";
-      }
-      $("primary").onclick = () => pick("primary");
-      $("follow").onclick = () => pick("follow-up");
-      $("exclude").onchange = render;
-      for (const id of ["p", "lead", "delay"]) $(id).oninput = recalc;
-      $("reset").onclick = () => {
-        for (const id of ["p", "lead", "delay"]) $(id).value = $(id).defaultValue;
-        recalc();
-      };
-      pick("primary");
-      recalc();
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="description" content="Which two tests should a coding agent run first? Compare a language model before and after fine-tuning with simpler orderings, and work out how long a better choice is worth waiting for.">
+<meta name="color-scheme" content="light dark">
+<title>Two Tests First</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='2' width='6' height='12' rx='2' fill='%23257de0'/%3E%3Crect x='9' y='2' width='6' height='12' rx='2' fill='%23f47230'/%3E%3C/svg%3E">
+<style>
+:root {
+  --page: #f9f9f9; --card: #fff; --ink: #191919; --muted: #636363; --line: #e2e2e2; --axis: #8f8f8f;
+  --wash: #f1f1f1; --model: #257de0; --simple: #f47230; --focus: #1757ac; --control: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --card: #191919; --ink: #efefef; --muted: #a3a3a3; --line: #303030; --axis: #757575;
+    --wash: #262626; --model: #338ced; --simple: #e76624; --focus: #84b9f3; --control: #757575;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1000px; margin: auto; padding: 48px 24px 64px; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.025em; max-width: 19ch; text-wrap: balance; }
+h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.015em; }
+h3 { font-size: 17px; line-height: 1.35; }
+p { max-width: 68ch; }
+.lead { font-size: 18px; margin-top: 18px; }
+.quiet { color: var(--muted); font-size: 14px; }
+section { margin-top: 64px; }
+section > p { margin-top: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 16px; }
+.card > .quiet { margin-top: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); margin: 32px 0 0; border-block: 1px solid var(--line); }
+.tiles > div { padding: 18px 16px 18px 0; }
+.tiles > div + div { border-left: 1px solid var(--line); padding-left: 16px; }
+.tiles dt { font-size: 14px; color: var(--muted); }
+.tiles dd { font-size: 32px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+.tiles dd + dd { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+button, select { font: inherit; font-size: 14px; color: var(--ink); background: var(--card); border: 1px solid var(--control); border-radius: 8px; min-height: 38px; padding: 6px 12px; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-top: 20px; }
+.controls fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.controls legend, .field { display: block; font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.segments { display: flex; flex-wrap: wrap; gap: 6px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted); margin: 14px 0 8px; }
+.key { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 7px; background: var(--model); }
+.simple { background: var(--simple); }
+.dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--model); border: 2px solid var(--card); }
+.key.dot { position: static; display: inline-block; margin: 0 6px -2px 0; }
+.dot.open { background: var(--card); border: 3px solid var(--model); }
+.dot.simple { background: var(--simple); border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.row { display: grid; grid-template-columns: 148px 1fr 118px; gap: 14px; align-items: center; min-height: 36px; border-radius: 6px; font-size: 15px; }
+.row > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.row[tabindex]:hover { background: var(--wash); }
+.row small { color: var(--muted); font-size: 13px; }
+.track { position: relative; height: 36px; }
+.bar { position: absolute; top: 9px; height: 18px; background: var(--model); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar.simple { background: var(--simple); }
+.bar.perfect, .key.perfect { background: var(--muted); }
+.bar.back { border-radius: 4px 0 0 4px; }
+.grid { position: absolute; inset-block: 0; width: 1px; background: var(--line); }
+.grid.zero { background: var(--axis); }
+.span { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--model); }
+.ref { position: absolute; inset-block: 0; border-left: 2px dashed var(--muted); }
+.axis { min-height: 24px; }
+.heads { color: var(--muted); font-size: 13px; min-height: 24px; }
+.axis .track { height: 22px; font-size: 13px; color: var(--muted); }
+.axis .track span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; }
+.tests { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 18px 0; }
+.tests i { font-style: normal; text-align: center; padding: 10px 0; border-radius: 6px; background: var(--wash); color: var(--muted); font-size: 14px; }
+.tests i.hit { background: var(--ink); color: var(--page); font-weight: 650; }
+.big { font-size: 40px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; }
+label.slide { display: block; margin-top: 18px; font-size: 15px; }
+label.slide output { float: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+input[type="range"] { display: block; width: 100%; margin: 10px 0 0; accent-color: var(--ink); cursor: pointer; height: 24px; }
+.verdict { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+details { margin-top: 18px; }
+summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+.scroll { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; }
+tr > :first-child { text-align: left; padding-left: 0; }
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px; margin-top: 22px; }
+.limits p { font-size: 15px; margin-top: 4px; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: var(--page); border-radius: 8px; padding: 9px 12px; font-size: 13px; line-height: 1.5; max-width: 270px; white-space: pre-line; }
+#tip[hidden] { display: none; }
+@media (max-width: 760px) {
+  main { padding: 28px 16px 48px; }
+  section { margin-top: 48px; }
+  .card { padding: 18px 16px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tiles > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .tiles > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .pair, .limits { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 98px 1fr 78px; gap: 8px; font-size: 14px; }
+  .row small { display: block; }
+  .tests { gap: 4px; }
+}
+@media (max-width: 440px) {
+  .row { grid-template-columns: 1fr auto; gap: 0 8px; }
+  .row small { display: inline; }
+  .row .track { grid-column: 1 / -1; grid-row: 2; margin: 0 24px; }
+  .row.heads .track { display: none; }
+  .row.axis { margin-bottom: 8px; }
+}
+@media (forced-colors: active) { .bar, .dot, .span, .key { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Fine-tuning helped. The order already in hand was better.</h1>
+    <p class="lead">A coding agent has just edited a function. Eight tests look relevant, and there is time to run two before the full checks finish. This study asked an 8B language model to choose, before and after fine-tuning, and compared it with simpler ways of choosing.</p>
+    <dl class="tiles" id="tiles"></dl>
+    <p class="quiet" style="margin-top:12px">Share of edits caught early, averaged over six held-out Python projects. The tuned score is the mean of three training runs.</p>
+    <noscript><p class="lead">The charts on this page need JavaScript. The README has the main results as text.</p></noscript>
+  </header>
+
+  <section aria-labelledby="h-hit">
+    <h2 id="h-hit">What counts as catching an edit?</h2>
+    <p>At least one of the two chosen tests passes on the original code and fails reliably after the edit. How hard that is depends on how many of the eight tests would notice.</p>
+    <div class="card pair">
+      <div>
+        <h3>Try it: tests that would notice this edit</h3>
+        <label class="slide" for="detectors">Out of eight <output id="detectors-out"></output>
+          <input id="detectors" type="range" min="0" max="8" value="2"></label>
+        <div class="tests" id="tests" aria-hidden="true"></div>
+      </div>
+      <div aria-live="polite">
+        <p class="quiet">Chance that two tests picked at random catch it</p>
+        <div class="big" id="chance"></div>
+        <p id="chance-note" style="margin-top:8px"></p>
+      </div>
+    </div>
+    <p>Of the 728 primary edits, 131 had no test that would notice and 183 had at least seven. Only the remaining 414 can separate a good choice from a poor one.</p>
+  </section>
+
+  <section aria-labelledby="h-result">
+    <h2 id="h-result">Who missed the least?</h2>
+    <p>The language models did not see test coverage, while the simpler methods did. That may explain part of the gap.</p>
+    <div class="controls">
+      <fieldset><legend>Projects</legend>
+        <div class="segments" id="samples"></div>
+      </fieldset>
+      <label><span class="field">Leave one out</span><select id="omit"></select></label>
+    </div>
+    <div class="card">
+      <h3>Catchable edits missed</h3>
+      <p class="quiet" id="missed-note"></p>
+      <div class="legend"><span><i class="key"></i>Language model</span><span><i class="key simple"></i>No language model</span></div>
+      <div id="missed"></div>
+    </div>
+    <div class="card">
+      <h3>How far ahead or behind is the tuned model?</h3>
+      <p class="quiet">Tuned 8B minus each alternative, in percentage points. Lines are 95% t-intervals over projects.</p>
+      <div id="gaps" style="margin-top:12px"></div>
+      <p id="reading" style="margin-top:14px" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>Project by project</h3>
+      <p class="quiet">Share of edits caught early.</p>
+      <div class="legend"><span><i class="key dot open"></i>Untuned 8B</span><span><i class="key dot"></i>Tuned 8B</span><span><i class="key dot simple"></i>CPU ranker</span></div>
+      <div id="projects"></div>
+      <details><summary>See every score as a table</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Scores by project"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-wait">
+    <h2 id="h-wait">How long is a better choice worth waiting for?</h2>
+    <p>An early warning saves time only on edits that break something. A slower selector costs time on every edit. Set your own numbers.</p>
+    <div class="card">
+      <div class="controls" style="margin-top:0">
+        <fieldset><legend>You use this today</legend>
+          <div class="segments" id="references"></div>
+        </fieldset>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="pair" style="margin-top:4px">
+        <label class="slide" for="prevalence">Edits that break something <output id="prevalence-out"></output>
+          <input id="prevalence" type="range" min="0" max="50" step="0.5" value="5"></label>
+        <label class="slide" for="lead">Time saved by each extra warning <output id="lead-out"></output>
+          <input id="lead" type="range" min="0" max="600" step="5" value="60"></label>
+      </div>
+      <label class="slide" for="delay">Wait added to every edit <output id="delay-out"></output>
+        <input id="delay" type="range" min="0" max="1000" step="0.25" value="296.75"></label>
+      <h3 style="margin-top:28px">Longest wait each replacement could justify</h3>
+      <p class="quiet">In milliseconds per edit. The dashed line is the wait you set. Below zero, a replacement catches fewer failures than what you have, so no wait is short enough.</p>
+      <div class="legend"><span><i class="key perfect"></i>Perfect choice</span><span><i class="key simple"></i>No language model</span><span><i class="key"></i>Language model</span></div>
+      <div id="worth" style="margin-top:10px"></div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <details><summary>How this is worked out</summary>
+        <p class="quiet" style="margin-top:10px">Longest wait = share of edits that break something × extra share of those failures caught × time saved per warning. The six primary projects are always used, each counting equally. The starting wait of 296.75 ms is what one tuned model (seed 41) added over the CPU ranker, once warm. The other two starting values are assumptions. Hardware costs and checks that run in parallel are left out.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-limits">
+    <h2 id="h-limits">What this does not show</h2>
+    <div class="limits">
+      <div><h3>Real mistakes may differ</h3><p>The edits were controlled, such as a changed boundary condition.</p></div>
+      <div><h3>Few projects, wide intervals</h3><p>Fourteen projects give a rough answer. The original order, 14B model and boosted trees were scored on only six.</p></div>
+      <div><h3>Catching is not fixing</h3><p>In a separate exercise, 10 of 86 code proposals that passed both early tests failed wider testing. Keep every check.</p></div>
+      <div><h3>The obvious next test</h3><p>Tune the model with coverage included. Coverage first, with the untuned 8B ranking the rest, already reached 75.19%.</p></div>
+    </div>
+    <p class="quiet" style="margin-top:28px">1,393 controlled edits in 14 Python projects. This page works offline and sends nothing anywhere.</p>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+
+<script type="application/json" id="data">{"projects":[{"cohort":"primary","project":"isodate","changes":96,"base8":73,"tuned41":76,"tuned137":75,"tuned509":79,"cpu":74,"detectable":83,"wider_failures":85,"base14":75,"original_order":76,"boosted_tree":81},{"cohort":"primary","project":"markdown","changes":156,"base8":91,"tuned41":95,"tuned137":96,"tuned509":94,"cpu":103,"detectable":110,"wider_failures":116,"base14":91,"original_order":102,"boosted_tree":105},{"cohort":"primary","project":"networkx","changes":159,"base8":121,"tuned41":127,"tuned137":127,"tuned509":125,"cpu":131,"detectable":139,"wider_failures":140,"base14":123,"original_order":131,"boosted_tree":130},{"cohort":"primary","project":"packaging","changes":128,"base8":87,"tuned41":86,"tuned137":83,"tuned509":83,"cpu":90,"detectable":98,"wider_failures":102,"base14":80,"original_order":86,"boosted_tree":91},{"cohort":"primary","project":"semantic-version","changes":160,"base8":115,"tuned41":131,"tuned137":129,"tuned509":129,"cpu":130,"detectable":143,"wider_failures":145,"base14":124,"original_order":135,"boosted_tree":133},{"cohort":"primary","project":"wcwidth","changes":29,"base8":18,"tuned41":21,"tuned137":19,"tuned509":19,"cpu":22,"detectable":24,"wider_failures":24,"base14":18,"original_order":21,"boosted_tree":22},{"cohort":"follow-up","project":"charset-normalizer","changes":36,"base8":13,"tuned41":14,"tuned137":14,"tuned509":13,"cpu":14,"detectable":16},{"cohort":"follow-up","project":"colorama","changes":40,"base8":21,"tuned41":22,"tuned137":20,"tuned509":25,"cpu":27,"detectable":28},{"cohort":"follow-up","project":"mistune","changes":100,"base8":71,"tuned41":71,"tuned137":73,"tuned509":73,"cpu":74,"detectable":82},{"cohort":"follow-up","project":"parse","changes":100,"base8":77,"tuned41":86,"tuned137":83,"tuned509":84,"cpu":87,"detectable":94},{"cohort":"follow-up","project":"pygments","changes":91,"base8":51,"tuned41":55,"tuned137":54,"tuned509":51,"cpu":50,"detectable":63},{"cohort":"follow-up","project":"schema","changes":99,"base8":87,"tuned41":86,"tuned137":87,"tuned509":86,"cpu":84,"detectable":92},{"cohort":"follow-up","project":"tomlkit","changes":99,"base8":61,"tuned41":62,"tuned137":62,"tuned509":63,"cpu":66,"detectable":75},{"cohort":"follow-up","project":"voluptuous","changes":100,"base8":73,"tuned41":71,"tuned137":73,"tuned509":73,"cpu":77,"detectable":85}],"t95":{"2":4.302653,"3":3.182446,"4":2.776445,"5":2.570582,"6":2.446912,"7":2.364624,"8":2.306004,"9":2.262157,"10":2.228139,"11":2.200985,"12":2.178813,"13":2.160369},"selectors":{"boosted_tree":"Boosted trees","original_order":"Original order","cpu":"CPU ranker","tuned":"Tuned 8B","base14":"Untuned 14B","base8":"Untuned 8B"},"language_models":["tuned","base14","base8"],"delay_ms":296.75}</script>
+<script id="model">
+// Pure calculations. The tests run this block in Node.js and compare it with evaluate.py.
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const TIE = 1e-9;
+const hits = (r, key) => key === "tuned" ? (r.tuned41 + r.tuned137 + r.tuned509) / 3 : r[key];
+const pick = (projects, name, omit) =>
+  projects.filter((r) => (name === "all" || r.cohort === name) && r.project !== omit);
+const available = (rows, keys) => keys.filter((k) => rows.every((r) => hits(r, k) !== undefined));
+const hitRate = (rows, key) => 100 * mean(rows.map((r) => hits(r, key) / r.changes));
+const missed = (rows, key) => rows.reduce((n, r) => n + r.detectable - hits(r, key), 0);
+const randomPair = (d) => 1 - ((8 - d) * (7 - d)) / 56;
+function contrast(rows, a, b, t95) {
+  const deltas = rows.map((r) => 100 * (hits(r, a) - hits(r, b)) / r.changes);
+  const n = deltas.length, gap = mean(deltas);
+  const spread = Math.sqrt(deltas.reduce((s, d) => s + (d - gap) ** 2, 0) / (n - 1));
+  const margin = t95[n - 1] * spread / Math.sqrt(n);
+  return { gap, low: gap - margin, high: gap + margin, wins: deltas.filter((d) => d > TIE).length, n };
+}
+function worth(rows, reference, prevalence, lead, delay) {
+  return ["detectable", "boosted_tree", "original_order", "cpu", "tuned41", "base14", "base8"]
+    .filter((key) => key !== reference)
+    .map((key) => {
+      const gain = mean(rows.map((r) => (hits(r, key) - hits(r, reference)) / r.wider_failures));
+      const ms = 1000 * prevalence * lead * gain;
+      return { key, gain: 100 * gain, ms, net: (ms - delay) / 60 };
+    });
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const { projects, t95, selectors, language_models: models, delay_ms: measured } = JSON.parse($("data").textContent);
+const names = { ...selectors, detectable: "Perfect choice", tuned41: "Tuned 8B" };
+const samples = { primary: "Six primary", "follow-up": "Eight follow-up", all: "All 14" };
+const primary = pick(projects, "primary");
+const isModel = (key) => models.includes(key) || key.startsWith("tuned");
+const pct = (x) => x.toFixed(2) + "%";
+const signed = (x, places = 2) => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(places);
+const formatMs = (x) => (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("en-GB");
+const inText = (key) => names[key].replace(/^[A-Z](?=[a-z])/, (x) => x.toLowerCase());
+const narrow = matchMedia("(max-width: 760px)");
+const state = { sample: "primary", reference: "original_order" };
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "style") Object.assign(node.style, v);
+    else if (k in node) node[k] = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...children);
+  return node;
+}
+
+// One shared tooltip, shown on hover and on keyboard focus.
+const tip = $("tip");
+function place(x, y) {
+  const box = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - box.width - 8)) + "px";
+  tip.style.top = (y + 18 + box.height > innerHeight ? y - box.height - 12 : y + 18) + "px";
+}
+function describe(node, text) {
+  const show = (x, y) => { tip.textContent = text; tip.hidden = false; place(x, y); };
+  const hide = () => { tip.hidden = true; };
+  node.tabIndex = 0;
+  node.setAttribute("role", "img");
+  node.setAttribute("aria-label", text.replace(/\n/g, ". "));
+  node.onpointermove = (e) => show(e.clientX, e.clientY);
+  node.onfocus = () => { if (node.matches(":focus-visible")) { const b = node.getBoundingClientRect(); show(b.left + 120, b.bottom - 14); } };
+  node.onpointerleave = node.onblur = hide;
+  return node;
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape") tip.hidden = true; });
+
+const at = (value, [low, high]) => 100 * (value - low) / (high - low) + "%";
+const line = (value, range, cls = "") => el("div", { className: "grid " + cls, style: { left: at(value, range) } });
+function row(label, marks, value) {
+  return el("div", { className: "row" }, el("span", {}, ...[label].flat()), el("div", { className: "track" }, ...marks), el("span", {}, ...[value].flat()));
+}
+function axis(ticks, range, format) {
+  const marks = ticks.map((t) => el("span", { style: { left: at(t, range) } }, format(t)));
+  const node = row("", marks, "");
+  node.classList.add("axis");
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+function ticksFor(low, high, count = 5) {
+  const raw = (high - low) / count || 1, power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw);
+  const out = [];
+  for (let i = Math.floor(low / step); i <= Math.ceil(high / step - 1e-9); i++) out.push(i * step);
+  return out;
+}
+function segments(host, options, current, choose) {
+  $(host).replaceChildren(...Object.entries(options).map(([key, label]) =>
+    el("button", { type: "button", "aria-pressed": String(key === current), onclick: (e) => {
+      for (const b of $(host).children) b.setAttribute("aria-pressed", String(b === e.currentTarget));
+      choose(key);
+    } }, label)));
+}
+
+function drawTiles() {
+  const tile = (label, value, note) => el("div", {}, el("dt", {}, label), el("dd", {}, pct(value)), el("dd", {}, note));
+  const rate = (key) => hitRate(primary, key);
+  $("tiles").replaceChildren(
+    tile("Untuned 8B", rate("base8"), "the starting point"),
+    tile("Tuned 8B", rate("tuned"), signed(rate("tuned") - rate("base8")) + " points from tuning"),
+    tile("Original order", rate("original_order"), "no model needed"),
+    tile("Best possible", rate("detectable"), "a perfect pick from the eight"));
+}
+
+function drawChance() {
+  const d = Number($("detectors").value), p = randomPair(d);
+  $("detectors-out").textContent = d;
+  $("tests").replaceChildren(...[..."ABCDEFGH"].map((c, i) => el("i", { className: i < d ? "hit" : "" }, c)));
+  $("chance").textContent = (100 * p).toFixed(p > 0 && p < 1 ? 1 : 0) + "%";
+  $("chance-note").textContent = d === 0 ? "No choice can catch this edit. It needs a better shortlist."
+    : d >= 7 ? "Every pair catches it, so it says nothing about who chose well."
+    : d >= 4 ? "Luck does most of the work here."
+    : "This is where choosing well matters most.";
+}
+
+function drawResult() {
+  const rows = pick(projects, state.sample, $("omit").value);
+  const keys = available(rows, Object.keys(selectors));
+  const catchable = rows.reduce((n, r) => n + r.detectable, 0);
+  $("missed-note").textContent = `Out of ${catchable.toLocaleString("en-GB")} that one of the eight tests would catch, in ${rows.length} projects. Fewer is better.`;
+
+  const most = Math.max(...keys.map((k) => missed(rows, k))) * 1.02;
+  const heads = el("div", { className: "row heads", "aria-hidden": "true" }, el("span"), el("span"), el("span", {}, "missed / caught"));
+  $("missed").replaceChildren(heads, ...keys.map((key) => {
+    const n = missed(rows, key);
+    const bar = el("div", { className: "bar" + (isModel(key) ? "" : " simple"), style: { left: 0, width: at(n, [0, most]) } });
+    return describe(row(names[key], [line(0, [0, most], "zero"), bar], [el("b", {}, String(Math.round(n))), " ", el("small", {}, pct(hitRate(rows, key)))]),
+      `${names[key]}\n${n.toFixed(key === "tuned" ? 1 : 0)} of ${catchable} catchable edits missed\n${pct(hitRate(rows, key))} of all edits caught, averaged by project`);
+  }));
+
+  const others = keys.filter((k) => k !== "tuned").reverse();
+  const results = Object.fromEntries(others.map((k) => [k, contrast(rows, "tuned", k, t95)]));
+  const all = Object.values(results), ticks = ticksFor(Math.min(0, ...all.map((c) => c.low)), Math.max(0, ...all.map((c) => c.high)));
+  const range = [ticks[0], ticks.at(-1)];
+  $("gaps").replaceChildren(...others.map((key) => {
+    const c = results[key];
+    const marks = [...ticks.map((t) => line(t, range, t === 0 ? "zero" : "")),
+      el("div", { className: "span", style: { left: at(c.low, range), width: 100 * (c.high - c.low) / (range[1] - range[0]) + "%" } }),
+      el("div", { className: "dot", style: { left: at(c.gap, range) } })];
+    return describe(row("vs " + inText(key), marks, el("b", {}, signed(c.gap))),
+      `Tuned 8B vs ${inText(key)}\n${signed(c.gap)} points\n95% interval ${signed(c.low)} to ${signed(c.high)}\nAhead on ${c.wins} of ${c.n} projects`);
+  }), axis(ticks, range, (t) => t ? signed(t, 0) : "0"));
+
+  const say = (key) => {
+    const c = results[key], clear = c.low > 0 || c.high < 0;
+    return `It is ${Math.abs(c.gap).toFixed(2)} points ${c.gap < 0 ? "behind" : "ahead of"} the ${inText(key)}, winning on ${c.wins} of ${c.n} projects, with an interval that ${clear ? "excludes" : "includes"} zero.`;
+  };
+  $("reading").textContent = [say("base8").replace("It", "The tuned 8B"), say(results.original_order ? "original_order" : "cpu")].join(" ");
+
+  const scale = [30, 100];
+  $("projects").replaceChildren(...rows.map((r) => {
+    const v = Object.fromEntries(["base8", "tuned", "cpu"].map((k) => [k, 100 * hits(r, k) / r.changes]));
+    const marks = [40, 60, 80, 100].map((t) => line(t, scale)).concat(
+      el("div", { className: "span", style: { left: at(Math.min(v.base8, v.tuned), scale), width: 100 * Math.abs(v.tuned - v.base8) / 70 + "%" } }),
+      el("div", { className: "dot simple", style: { left: at(v.cpu, scale) } }),
+      el("div", { className: "dot open", style: { left: at(v.base8, scale) } }),
+      el("div", { className: "dot", style: { left: at(v.tuned, scale) } }));
+    return describe(row(r.project, marks, el("small", {}, r.changes + " edits")),
+      `${r.project}, ${r.changes} edits\n${pct(v.base8)} untuned 8B\n${pct(v.tuned)} tuned 8B\n${pct(v.cpu)} CPU ranker\n${pct(100 * r.detectable / r.changes)} best possible`);
+  }), axis([40, 60, 80, 100], scale, (t) => t + "%"));
+
+  const columns = [...keys, "detectable"];
+  $("table-head").replaceChildren(el("tr", {}, ...["Project", "Edits", ...columns.map((k) => k === "detectable" ? "Best possible" : names[k])].map((t) => el("th", { scope: "col" }, t))));
+  $("table-body").replaceChildren(...rows.map((r) => el("tr", {}, el("th", { scope: "row" }, r.project), el("td", {}, String(r.changes)),
+    ...columns.map((k) => el("td", {}, pct(100 * hits(r, k) / r.changes))))));
+}
+
+function drawWorth() {
+  const [prevalence, lead, delay] = ["prevalence", "lead", "delay"].map((id) => Number($(id).value));
+  $("prevalence-out").textContent = prevalence.toFixed(1) + "%";
+  $("lead-out").textContent = lead + " s";
+  $("delay-out").textContent = (Number.isInteger(delay) ? delay : delay.toFixed(2)) + " ms";
+  const options = worth(primary, state.reference, prevalence / 100, lead, delay);
+  const values = options.map((o) => o.ms), ticks = ticksFor(Math.min(0, ...values), Math.max(delay, 1, ...values), narrow.matches ? 2 : 4);
+  const range = [ticks[0], ticks.at(-1)];
+  $("worth").replaceChildren(...options.map((o) => {
+    const width = 100 * Math.abs(o.ms) / (range[1] - range[0]) + "%", back = o.ms < 0;
+    const marks = [...ticks.map((t) => line(t, range, t === 0 ? "zero" : "")),
+      el("div", { className: "bar" + (o.key === "detectable" ? " perfect" : isModel(o.key) ? "" : " simple") + (back ? " back" : ""), style: { left: at(Math.min(o.ms, 0), range), width } }),
+      el("div", { className: "ref", style: { left: at(delay, range) } })];
+    const net = `${Math.abs(o.net).toFixed(2)} minutes ${o.net < 0 ? "lost" : "saved"} per 1,000 edits at this wait`;
+    return describe(row(names[o.key], marks, o.gain > 0 ? el("b", {}, formatMs(Math.round(o.ms)) + " ms") : el("small", {}, "never pays")),
+      `${names[o.key]}\n${signed(o.gain)} points of failures caught\n${net}`);
+  }), axis(ticks, range, formatMs));
+
+  const tuned = options.find((o) => o.key === "tuned41"), perfect = options[0], now = inText(state.reference);
+  const perfectly = perfect.ms > delay ? "A perfect choice would be worth this wait." : perfect.ms === delay ? "A perfect choice would just break even." : "Even a perfect choice would not be worth this wait.";
+  $("verdict").textContent = `${perfectly} Replacing the ${now} with the tuned 8B would ${tuned.net < 0 ? `lose ${Math.abs(tuned.net).toFixed(2)} minutes per 1,000 edits` : "change nothing"}.`;
+}
+
+function chooseSample(name) {
+  state.sample = name;
+  $("omit").replaceChildren(new Option("None", ""), ...pick(projects, name).map((r) => new Option(r.project, r.project)));
+  drawResult();
+}
+segments("samples", samples, state.sample, chooseSample);
+const drawReferences = () => segments("references", { original_order: "Original order", cpu: "CPU ranker" }, state.reference, (key) => { state.reference = key; drawWorth(); });
+$("omit").onchange = drawResult;
+$("detectors").oninput = drawChance;
+for (const id of ["prevalence", "lead", "delay"]) $(id).oninput = drawWorth;
+narrow.onchange = drawWorth;
+$("reset").onclick = () => {
+  for (const id of ["prevalence", "lead", "delay"]) $(id).value = $(id).defaultValue;
+  state.reference = "original_order";
+  drawReferences();
+  drawWorth();
+};
+drawTiles();
+drawChance();
+chooseSample("primary");
+drawReferences();
+drawWorth();
+</script>
+</body>
 </html>

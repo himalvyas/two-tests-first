@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 406" width="860" height="406" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Catchable edits missed by each approach</title>
+  <desc id="d">Of 597 edits that at least one of the eight tests would catch: Boosted trees missed 35, Original order missed 46, CPU ranker missed 47, Tuned 8B missed 66, Untuned 14B missed 86, Untuned 8B missed 92.</desc>
+  <rect x=".5" y=".5" width="859" height="405" rx="12" fill="#ffffff" stroke="#dedede"/>
+  <text x="28.0" y="40.0" font-size="21" font-weight="650" fill="#191919" text-anchor="start">Fine-tuning cut the misses. The simple orderings still missed fewer.</text>
+  <text x="28.0" y="64.0" font-size="14" font-weight="400" fill="#666666" text-anchor="start">Edits missed out of 597 that one of the eight tests would catch. Six projects. Fewer is better.</text>
+  <text x="832.0" y="101.0" font-size="13" font-weight="600" fill="#666666" text-anchor="end">Hit@2</text>
+  <rect x="28" y="92" width="10" height="10" rx="2" fill="#f47230"/>
+  <text x="45.0" y="101.5" font-size="13" font-weight="600" fill="#666666" text-anchor="start">No language model</text>
+  <text x="28.0" y="134.0" font-size="15" font-weight="400" fill="#191919" text-anchor="start">Boosted trees</text>
+  <path data-key="boosted_tree" data-width="189.00" fill="#f47230" d="M196 120h185.00q4 0 4 4v10q0 4 -4 4H196Z"/>
+  <text x="394.0" y="134.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">35</text>
+  <text x="832.0" y="134.0" font-size="15" font-weight="400" fill="#666666" text-anchor="end">77.25%</text>
+  <text x="28.0" y="170.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">Original order</text>
+  <path data-key="original_order" data-width="248.40" fill="#f47230" d="M196 156h244.40q4 0 4 4v10q0 4 -4 4H196Z"/>
+  <text x="453.4" y="170.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">46</text>
+  <text x="832.0" y="170.0" font-size="15" font-weight="400" fill="#666666" text-anchor="end">75.15%</text>
+  <text x="28.0" y="206.0" font-size="15" font-weight="400" fill="#191919" text-anchor="start">CPU ranker</text>
+  <path data-key="cpu" data-width="253.80" fill="#f47230" d="M196 192h249.80q4 0 4 4v10q0 4 -4 4H196Z"/>
+  <text x="458.8" y="206.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">47</text>
+  <text x="832.0" y="206.0" font-size="15" font-weight="400" fill="#666666" text-anchor="end">75.49%</text>
+  <rect x="28" y="234" width="10" height="10" rx="2" fill="#257de0"/>
+  <text x="45.0" y="243.5" font-size="13" font-weight="600" fill="#666666" text-anchor="start">Language model</text>
+  <text x="28.0" y="276.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">Tuned 8B</text>
+  <path data-key="tuned" data-width="354.60" fill="#257de0" d="M196 262h350.60q4 0 4 4v10q0 4 -4 4H196Z"/>
+  <text x="559.6" y="276.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">66</text>
+  <text x="832.0" y="276.0" font-size="15" font-weight="400" fill="#666666" text-anchor="end">72.45%</text>
+  <text x="28.0" y="312.0" font-size="15" font-weight="400" fill="#191919" text-anchor="start">Untuned 14B</text>
+  <path data-key="base14" data-width="464.40" fill="#257de0" d="M196 298h460.40q4 0 4 4v10q0 4 -4 4H196Z"/>
+  <text x="669.4" y="312.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">86</text>
+  <text x="832.0" y="312.0" font-size="15" font-weight="400" fill="#666666" text-anchor="end">69.31%</text>
+  <text x="28.0" y="348.0" font-size="15" font-weight="400" fill="#191919" text-anchor="start">Untuned 8B</text>
+  <path data-key="base8" data-width="496.80" fill="#257de0" d="M196 334h492.80q4 0 4 4v10q0 4 -4 4H196Z"/>
+  <text x="701.8" y="348.0" font-size="15" font-weight="650" fill="#191919" text-anchor="start">92</text>
+  <text x="832.0" y="348.0" font-size="15" font-weight="400" fill="#666666" text-anchor="end">68.73%</text>
+  <line x1="196.00" y1="112.0" x2="196.00" y2="356.0" stroke="#8f8f8f" stroke-width="1"/>
+  <text x="28.0" y="384.0" font-size="13" font-weight="400" fill="#666666" text-anchor="start">Tuned 8B is the mean of three training runs. Boosted trees were an extra comparison, not the preselected CPU ranker.</text>
+</svg>

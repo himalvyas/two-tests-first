@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: If you use these results or this analysis, please cite this repository.
+title: "Two Tests First: fine-tuning a language model to choose tests, compared with simpler orderings"
+type: dataset
+authors:
+  - alias: himalvyas
+repository-code: https://github.com/himalvyas/two-tests-first
+date-released: 2026-12-21
