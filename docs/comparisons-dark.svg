@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 384" width="860" height="384" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Tuned 8B compared with each alternative</title>
+  <desc id="d">Difference in Hit@2, in percentage points, with 95% t-intervals over projects: versus Untuned 8B on 6 projects +3.72, −0.27 to +7.70; versus Untuned 8B on 14 projects +2.77, +0.96 to +4.57; versus Untuned 14B on 6 projects +3.14, +1.63 to +4.64; versus Original order on 6 projects −2.70, −4.81 to −0.60; versus CPU ranker on 6 projects −3.04, −7.08 to +1.00; versus CPU ranker on 14 projects −2.68, −5.11 to −0.25.</desc>
+  <rect x=".5" y=".5" width="859" height="383" rx="12" fill="#191919" stroke="#303030"/>
+  <text x="28.0" y="40.0" font-size="21" font-weight="650" fill="#efefef" text-anchor="start">Ahead of the untuned models, behind the simple orderings</text>
+  <text x="28.0" y="64.0" font-size="14" font-weight="400" fill="#9c9c9c" text-anchor="start">Tuned 8B minus each alternative, Hit@2 percentage points. Lines are 95% t-intervals over projects.</text>
+  <line x1="285.00" y1="104.0" x2="285.00" y2="344.0" stroke="#303030" stroke-width="1"/>
+  <text x="285.0" y="364.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="middle">−8</text>
+  <line x1="365.00" y1="104.0" x2="365.00" y2="344.0" stroke="#303030" stroke-width="1"/>
+  <text x="365.0" y="364.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="middle">−4</text>
+  <line x1="445.00" y1="104.0" x2="445.00" y2="344.0" stroke="#757575" stroke-width="1"/>
+  <text x="445.0" y="364.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="middle">0</text>
+  <line x1="525.00" y1="104.0" x2="525.00" y2="344.0" stroke="#303030" stroke-width="1"/>
+  <text x="525.0" y="364.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="middle">+4</text>
+  <line x1="605.00" y1="104.0" x2="605.00" y2="344.0" stroke="#303030" stroke-width="1"/>
+  <text x="605.0" y="364.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="middle">+8</text>
+  <text x="437.0" y="96.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">alternative better</text>
+  <text x="453.0" y="96.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">tuned better</text>
+  <text x="28.0" y="129.0" font-size="15" font-weight="400" fill="#efefef" text-anchor="start">Untuned 8B</text>
+  <text x="236.0" y="129.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">6 projects</text>
+  <line x1="439.70" y1="124.0" x2="599.02" y2="124.0" stroke="#338ced" stroke-width="2" id="primary-base8" stroke-linecap="round"/>
+  <circle id="primary-base8-gap" cx="519.36" cy="124" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+  <text x="692.0" y="129.0" font-size="15" font-weight="650" fill="#efefef" text-anchor="end">+3.72</text>
+  <text x="832.0" y="129.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">−0.27 to +7.70</text>
+  <text x="28.0" y="169.0" font-size="15" font-weight="600" fill="#efefef" text-anchor="start">Untuned 8B</text>
+  <text x="236.0" y="169.0" font-size="13" font-weight="600" fill="#9c9c9c" text-anchor="end">14 projects</text>
+  <line x1="464.21" y1="164.0" x2="536.45" y2="164.0" stroke="#338ced" stroke-width="2" id="all-base8" stroke-linecap="round"/>
+  <circle id="all-base8-gap" cx="500.33" cy="164" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+  <text x="692.0" y="169.0" font-size="15" font-weight="650" fill="#efefef" text-anchor="end">+2.77</text>
+  <text x="832.0" y="169.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">+0.96 to +4.57</text>
+  <text x="28.0" y="209.0" font-size="15" font-weight="400" fill="#efefef" text-anchor="start">Untuned 14B</text>
+  <text x="236.0" y="209.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">6 projects</text>
+  <line x1="477.50" y1="204.0" x2="537.90" y2="204.0" stroke="#338ced" stroke-width="2" id="primary-base14" stroke-linecap="round"/>
+  <circle id="primary-base14-gap" cx="507.70" cy="204" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+  <text x="692.0" y="209.0" font-size="15" font-weight="650" fill="#efefef" text-anchor="end">+3.14</text>
+  <text x="832.0" y="209.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">+1.63 to +4.64</text>
+  <text x="28.0" y="249.0" font-size="15" font-weight="400" fill="#efefef" text-anchor="start">Original order</text>
+  <text x="236.0" y="249.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">6 projects</text>
+  <line x1="348.88" y1="244.0" x2="432.98" y2="244.0" stroke="#338ced" stroke-width="2" id="primary-original_order" stroke-linecap="round"/>
+  <circle id="primary-original_order-gap" cx="390.93" cy="244" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+  <text x="692.0" y="249.0" font-size="15" font-weight="650" fill="#efefef" text-anchor="end">−2.70</text>
+  <text x="832.0" y="249.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">−4.81 to −0.60</text>
+  <text x="28.0" y="289.0" font-size="15" font-weight="400" fill="#efefef" text-anchor="start">CPU ranker</text>
+  <text x="236.0" y="289.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">6 projects</text>
+  <line x1="303.49" y1="284.0" x2="464.99" y2="284.0" stroke="#338ced" stroke-width="2" id="primary-cpu" stroke-linecap="round"/>
+  <circle id="primary-cpu-gap" cx="384.24" cy="284" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+  <text x="692.0" y="289.0" font-size="15" font-weight="650" fill="#efefef" text-anchor="end">−3.04</text>
+  <text x="832.0" y="289.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">−7.08 to +1.00</text>
+  <text x="28.0" y="329.0" font-size="15" font-weight="600" fill="#efefef" text-anchor="start">CPU ranker</text>
+  <text x="236.0" y="329.0" font-size="13" font-weight="600" fill="#9c9c9c" text-anchor="end">14 projects</text>
+  <line x1="342.83" y1="324.0" x2="440.02" y2="324.0" stroke="#338ced" stroke-width="2" id="all-cpu" stroke-linecap="round"/>
+  <circle id="all-cpu-gap" cx="391.42" cy="324" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+  <text x="692.0" y="329.0" font-size="15" font-weight="650" fill="#efefef" text-anchor="end">−2.68</text>
+  <text x="832.0" y="329.0" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="end">−5.11 to −0.25</text>
+</svg>

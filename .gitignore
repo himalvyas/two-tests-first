@@ -16,6 +16,5 @@ private/
 raw/
 exports/
 *.jsonl
-!data/demo.jsonl
 *.safetensors
 *.gguf

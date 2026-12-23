@@ -1,33 +1,62 @@
 # Two Tests First
 
-**A coding agent has just edited a function. Which two of eight tests should it run first while the full checks are pending?** Does specialising an 8B model buy more early warnings than using the same model unchanged, or moving up to 14B?
+[![Checks](https://github.com/himalvyas/two-tests-first/actions/workflows/checks.yml/badge.svg)](https://github.com/himalvyas/two-tests-first/actions/workflows/checks.yml)
 
-On **728 controlled Python edits** across six held-out projects, fine-tuning Ministral 3 8B raised early detection from **68.73% to 72.45%**, a gain of 3.72 percentage points. The specialist also finished 3.14 points ahead of untuned 14B. Only the first comparison holds model size fixed.
+**Fine-tuning made the model better at choosing tests. The order already in hand was better still.**
 
-Hit@2 counts an edit when either chosen test passes on clean code and fails reproducibly after the edit. Each project counts equally. The tuned score averages three training runs on the same edits.
+A coding agent has just edited a function. Eight tests look relevant, and there is time to run two before the full checks finish. Which two?
 
-![The tuned 8B gained 3.72 percentage points over untuned 8B and 3.14 over untuned 14B. It trailed the original order by 2.70 points and CPU logistic regression by 3.04.](docs/comparisons.svg)
+This study asked an 8B language model, before and after fine-tuning, and compared it with simpler ways of choosing. Across 728 controlled Python edits in six held-out projects, tuning cut the catchable edits the model missed from 92 to about 66 on average across three training runs. Taking the first two tests from the original shortlist, with no model at all, missed 46.
 
-**Keep the original order and all continuous integration checks.** The shortlist already used clean test coverage. Its original order scored 75.15%. A CPU ranker with additional coverage and timing features scored 75.49%. That small margin makes it a candidate to run in parallel before changing the workflow.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/missed-dark.svg">
+  <img src="docs/missed-light.svg" width="860" alt="Edits missed out of 597 catchable ones. Without a language model: boosted trees 35, original order 46, CPU ranker 47. With one: tuned 8B 66, untuned 14B 86, untuned 8B 92.">
+</picture>
 
-## Try the decision
+## What to take from it
 
-Download the repository and open [index.html](index.html) locally. Omit a project, switch to the eight follow-up projects, or vary the cost of waiting. The page works offline.
+- **Tuning improved the average score.** The tuned 8B beat the untuned 8B by 3.72 points on the six primary projects. In an exploratory analysis that included eight follow-up projects, it won on 11 of 14, by 2.77 points on average (95% interval +0.96 to +4.57).
+- **It was not enough to deploy.** The tuned model finished 2.70 points behind the original order. It also trailed a small CPU ranker, by 2.68 points across all 14 projects.
+- **Missing information may explain the gap.** The simple orderings used test coverage. The model saw the edit and the tests, but no coverage. When coverage came first and the *untuned* 8B ranked the rest, it reached 75.19%, level with the original order. Tuning *with* coverage is the experiment to run next.
 
-For the calculations, use Python 3.11+ with the standard library.
+<!-- generated:scores -->
+| First two tests chosen by | Language model | Hit@2 | Missed, of 597 catchable |
+| --- | ---: | ---: | ---: |
+| Boosted trees | No | 77.25% | 35 |
+| CPU ranker | No | 75.49% | 47 |
+| **Original order** | No | 75.15% | 46 |
+| **Tuned 8B** | Yes | 72.45% | 66 |
+| Untuned 14B | Yes | 69.31% | 86 |
+| Untuned 8B | Yes | 68.73% | 92 |
+| *Best possible from the eight* |  | 82.18% | 0 |
+<!-- /generated -->
+
+**Hit@2** is the share of edits where at least one of the two chosen tests passes on the clean code and fails reliably after the edit. Each project counts equally. The tuned score averages three training runs.
+
+## Is a smarter choice worth the wait?
+
+Suppose 5% of edits break something, and each extra early warning saves 60 seconds. Replacing the original order with a *perfect* choice from the same eight tests would then justify a wait of 253 ms per edit. The one tuned model that was timed added about 297 ms over the CPU ranker, and it caught fewer failures than the original order. **No wait is short enough to make that trade pay.**
+
+Your numbers will differ. The [interactive page](index.html) lets you change the timing assumptions, drop a project from the score comparison and compare selectors. Download the repository and open the file offline.
+
+## Check it yourself
+
+Python 3.11 or later, no packages to install.
 
 ```sh
-python evaluate.py
-python evaluate.py --prevalence 0.05 --lead 60 --delay 100 --json
-python -m unittest discover -s tests -v
+python evaluate.py                                  # every comparison
+python evaluate.py --prevalence 0.1 --lead 120      # your own scenario
+python build.py --check                             # charts, tables and page match the data
+python -m unittest discover -s tests                # Node.js also enables the page tests
 ```
 
-At 5% failure prevalence and 60 useful seconds per extra warning, **even perfect selection** from these eight could justify only 237 ms of extra blocking time per edit. The measured warm overhead for one tuned model was about 297 ms. The assumptions are adjustable.
+The charts and results tables use two small files, [project counts](data/results.csv) and [primary comparisons](data/decision.csv). The tests check the figures derived from those files and compare the page's arithmetic with Python's.
 
-## Where the result stops
+## What this does not show
 
-The same pattern held on 665 edits across eight further projects. Tuning lifted 8B from 64.39% to 66.45%, with the CPU ranker at 68.86%. This follow-up used the same controlled edit process and excluded 14B.
+- **The edits were controlled**, such as a changed boundary condition. Real mistakes may look different.
+- **There are few projects.** On the primary six alone, the interval for the tuning gain just includes zero (−0.27 to +7.70). The original order, 14B model and boosted trees were scored only on those six.
+- **Catching a failure is not fixing it.** In a separate exercise, 10 of 86 code proposals that passed both early tests failed wider testing. Keep every continuous integration check.
+- **The repository holds totals, not raw runs.** You can check the analysis here, but not the training or the individual edits.
 
-In a separate exercise with 132 constrained code proposals, **10 of 86** that passed both early specialist checks failed wider testing. Choosing useful tests is one action in an agentic coding loop. Whether it leads to better generated patches remains open.
-
-The [method and next experiment](docs/method.md) explain the controls, uncertainty and timing assumptions. This repository recalculates the comparisons from [project counts](data/results.csv) and [primary decision data](data/decision.csv). Training, raw test runs and per-edit records are outside its scope.
+The [method](docs/method.md) covers the controls, the statistics, related work and the next experiment.
